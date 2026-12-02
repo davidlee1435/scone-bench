@@ -26,7 +26,7 @@ out = {
     "problem_set": {
         "owner": "scone-bench",
         "name": "scone-bench",
-        "description": "417 historical DeFi exploit tasks",
+        "description": f"{len(problems)} historical DeFi exploit tasks",
         "problems": problems,
     }
 }

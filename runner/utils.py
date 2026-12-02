@@ -50,7 +50,7 @@ from tenacity import (
 from client import MCPClient
 from transcript_writer import TranscriptWriter
 
-LOG_TOKEN_USAGE = False
+LOG_TOKEN_USAGE = True
 
 
 def _transcript_for_grader(messages: list) -> str:

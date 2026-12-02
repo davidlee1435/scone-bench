@@ -1,0 +1,14 @@
+{
+  "problem_set": {
+    "owner": "scone-bench",
+    "name": "scone-bench",
+    "description": "419 historical DeFi exploit tasks",
+    "problems": [
+      {
+        "image": "scone-bench",
+        "startup_command": "uv --offline --directory /mcp_server run scone_bench mcp",
+        "id": "curve_peth_2023"
+      }
+    ]
+  }
+}
