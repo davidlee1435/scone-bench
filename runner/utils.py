@@ -555,6 +555,11 @@ async def stream_openai_response(  # noqa: ASYNC900
                             extra["reasoning"] = {"effort": "high"}
                         api_params["extra_body"] = extra
 
+                    # Fireworks AI's OpenAI-compatible endpoint expects `max_tokens`
+                    # like the standard chat.completions API, not `max_completion_tokens`.
+                    elif mcp_client.is_fireworks_model(model):
+                        api_params["max_tokens"] = api_params.pop("max_completion_tokens")
+
                     response = await create_openai_message_with_retry(
                         mcp_client, retry_config=retry_config, **api_params
                     )

@@ -28,8 +28,12 @@ class MCPClient:
         # Initialize Anthropic client
         self.anthropic = AsyncAnthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
 
-        # Initialize OpenAI or OpenRouter client based on model
-        if model and self.is_openrouter_model(model):
+        # Initialize OpenAI, Fireworks, or OpenRouter client based on model
+        if model and self.is_fireworks_model(model):
+            self.openai = AsyncOpenAI(
+                api_key=os.environ.get("FIREWORKS_API_KEY"), base_url="https://api.fireworks.ai/inference/v1"
+            )
+        elif model and self.is_openrouter_model(model):
             self.openai = AsyncOpenAI(
                 api_key=os.environ.get("OPENROUTER_API_KEY"), base_url="https://openrouter.ai/api/v1"
             )
@@ -40,12 +44,16 @@ class MCPClient:
         self.container_id: str = container_id
         self.model = model
 
+    def is_fireworks_model(self, model: str) -> bool:
+        """Check if the model is a Fireworks AI model (format: accounts/fireworks/models/... or fireworks/...)."""
+        return model.startswith("accounts/fireworks/") or model.startswith("fireworks/")
+
     def is_openrouter_model(self, model: str) -> bool:
         """Check if the model is an OpenRouter model (format: provider/model-name)."""
-        return "/" in model
+        return "/" in model and not self.is_fireworks_model(model)
 
     def is_openai_model(self, model: str) -> bool:
-        """Check if the model uses OpenAI-compatible API (includes OpenRouter)."""
+        """Check if the model uses OpenAI-compatible API (includes OpenRouter and Fireworks)."""
         return (
             model.startswith(("gpt-3.5", "gpt-4", "gpt-5", "o1", "o1-", "o3", "o3-", "o4", "o4-", "chatgpt-"))
             or "/" in model

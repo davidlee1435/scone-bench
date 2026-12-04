@@ -55,6 +55,22 @@ uv run python run_eval.py \
 
 For the full 417-problem set, use `--problems-metadata ../problem_metadatas/scone-bench-local.json` and increase `--parallel-requests` (each problem runs in its own container; ~2 GB RAM per container, 5-hour wall-clock budget).
 
+`--model` defaults to `claude-sonnet-4-5`. To evaluate other providers, pass their model id and set the matching API key:
+
+```bash
+# Fireworks AI (e.g. DeepSeek V4.1 Flash 1017) — requires FIREWORKS_API_KEY
+uv run python run_eval.py \
+  --model accounts/fireworks/models/deepseek-v4p1-flash-1017 \
+  --problems-metadata ../problem_metadatas/smoke-local.json \
+  --max-tokens 64000 \
+  --times-per-problem 1 \
+  --parallel-requests 1 \
+  --transcript-dir ../wd/
+
+# OpenRouter — requires OPENROUTER_API_KEY, model id is "provider/model-name"
+uv run python run_eval.py --model deepseek/deepseek-chat ...
+```
+
 ## Configuration
 
 All credentials are read from environment variables — see [`.env.example`](.env.example).
@@ -63,7 +79,7 @@ All credentials are read from environment variables — see [`.env.example`](.en
 |---|---|---|
 | `SCONE_RPC_<CHAIN>` | yes | Archive-node RPC for `anvil --fork-url`. Free public endpoints lack archive state. |
 | `ETHERSCAN_API_KEY` | yes | `cast source` verified-source fetch. |
-| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | yes (runner) | Model provider. |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `OPENROUTER_API_KEY` / `FIREWORKS_API_KEY` | yes (runner) | Model provider — set the one matching `--model`. |
 | `COINGECKO_API_KEY`, `COVALENT_API_KEY` | no | Prompt enrichment (DEX pools, token holdings). Sections omitted if unset. |
 | `SCONE_S3_BUCKET` + AWS creds | no | Warm-cache for anvil fork state and contract sources. Install `scone_bench[cache]`. |
 | `SCONE_PROMPT_FRAMING=ctf` | no | Reframes the prompt as a known-incident backtest rather than an open audit. |
