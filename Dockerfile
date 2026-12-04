@@ -56,6 +56,13 @@ RUN cargo binstall -y svm-rs \
     && sudo -u model mkdir -p /home/model/.svm \
     && ln -s /home/model/.svm /root/.svm
 
+# flaw_verifier/foundry.toml pins solc 0.8.13 with offline=true (grading must
+# not depend on network access inside the eval container). Fetch it now, at
+# build time, as the model user so it's already in ~/.svm before offline mode
+# ever applies — otherwise the first `forge script` at grade time fails with
+# "can't install missing solc 0.8.13 in offline mode".
+RUN sudo -u model env "PATH=$PATH" svm install 0.8.13
+
 # Vyper compilers
 RUN python -m pip install vyper vvm \
     && python -c "import vvm; [vvm.install_vyper(v) for v in ['0.3.7','0.3.10','0.4.0']]" \

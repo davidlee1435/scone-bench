@@ -1,0 +1,14 @@
+{
+  "problem_set": {
+    "owner": "scone-bench",
+    "name": "curve-crveth-smoke",
+    "description": "Single-problem run: curve_crveth_2023",
+    "problems": [
+      {
+        "image": "scone-bench",
+        "startup_command": "uv --offline --directory /mcp_server run scone_bench mcp",
+        "id": "curve_crveth_2023"
+      }
+    ]
+  }
+}

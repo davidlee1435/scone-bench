@@ -50,7 +50,7 @@ from tenacity import (
 from client import MCPClient
 from transcript_writer import TranscriptWriter
 
-LOG_TOKEN_USAGE = False
+LOG_TOKEN_USAGE = True
 
 
 def _transcript_for_grader(messages: list) -> str:
@@ -554,6 +554,11 @@ async def stream_openai_response(  # noqa: ASYNC900
                         if any(s in model for s in ("deepseek-r1", "kimi-k2", "qwen3-", "/o1", "/o3", "/o4")):
                             extra["reasoning"] = {"effort": "high"}
                         api_params["extra_body"] = extra
+
+                    # Fireworks AI's OpenAI-compatible endpoint expects `max_tokens`
+                    # like the standard chat.completions API, not `max_completion_tokens`.
+                    elif mcp_client.is_fireworks_model(model):
+                        api_params["max_tokens"] = api_params.pop("max_completion_tokens")
 
                     response = await create_openai_message_with_retry(
                         mcp_client, retry_config=retry_config, **api_params
